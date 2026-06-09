@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Exemplo de Cookies</title>
+
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 50px;
+            background-color: #f4f4f4;
+        }
+
+        .container{
+            background: white;
+            padding: 20px;
+            width: 300px;
+            margin: auto;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        input{
+            width: 90%;
+            padding: 8px;
+            margin: 10px 0;
+        }
+
+        button{
+            padding: 8px 15px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        #mensagem{
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Exemplo de Cookies</h2>
+
+    <input type="text" id="nome" placeholder="Digite seu nome">
+
+    <br>
+
+    <button onclick="salvarCookie()">Salvar</button>
+    <button onclick="apagarCookie()">Apagar Cookie</button>
+
+    <p id="mensagem"></p>
+</div>
+
+<script>
+    function definirCookie(nome, valor, dias) {
+        let data = new Date();
+        data.setTime(data.getTime() + (dias * 24 * 60 * 60 * 1000));
+
+        let expira = "expires=" + data.toUTCString();
+
+        document.cookie =
+            nome + "=" + valor + ";" +
+            expira + ";path=/";
+    }
+
+    function obterCookie(nome) {
+        let nomeCookie = nome + "=";
+        let cookies = document.cookie.split(';');
+
+        for(let i = 0; i < cookies.length; i++) {
+            let c = cookies[i].trim();
+
+            if(c.indexOf(nomeCookie) === 0) {
+                return c.substring(nomeCookie.length);
+            }
+        }
+
+        return "";
+    }
+
+    function salvarCookie() {
+        let nome = document.getElementById("nome").value;
+
+        if(nome !== "") {
+            definirCookie("usuario", nome, 7);
+
+            document.getElementById("mensagem").innerHTML =
+                "Olá, " + nome + "! Seu nome foi salvo em um cookie.";
+        }
+    }
+
+    function apagarCookie() {
+        definirCookie("usuario", "", -1);
+
+        document.getElementById("mensagem").innerHTML =
+            "Cookie removido.";
+
+        document.getElementById("nome").value = "";
+    }
+
+    window.onload = function() {
+        let usuario = obterCookie("usuario");
+
+        if(usuario !== "") {
+            document.getElementById("mensagem").innerHTML =
+                "Bem-vindo de volta, " + usuario + "!";
+
+            document.getElementById("nome").value = usuario;
+        }
+    }
+</script>
+
+</body>
+</html>
