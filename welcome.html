@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Bem-vindo — Doces Sonhos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .welcome-wrap{ min-height:70vh; display:flex; align-items:center; justify-content:center; padding:40px 18px; }
+        .welcome-card{ background:linear-gradient(180deg,#fffaf3,#fff5ee); padding:36px; border-radius:16px; text-align:center; box-shadow:0 12px 36px rgba(123,75,58,0.08); max-width:760px; }
+        .welcome-card h1{ font-family:'Playfair Display',serif; color:var(--marrom-escuro); margin:0 0 10px 0; font-size:30px; }
+        .welcome-card p{ color:#7b4b3a; font-size:18px; margin:6px 0 18px 0; }
+        .welcome-card .phrase{ font-family:'Quicksand',sans-serif; font-size:20px; color:#5a3a34; margin-top:18px; }
+        .logout{ margin-top:18px; }
+    </style>
+</head>
+<body>
+    <header class="branding">
+        <div class="brand-inner">
+            <svg class="logo" width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <ellipse cx="32" cy="28" rx="18" ry="10" fill="#FFDDE6"/>
+                <path d="M14 32c0 0 3 12 18 12s18-12 18-12H14z" fill="#FFF5EB"/>
+                <circle cx="24" cy="26" r="2" fill="#D98AA4"/>
+                <circle cx="32" cy="22" r="2.5" fill="#E07FA6"/>
+                <circle cx="40" cy="25" r="2" fill="#D98AA4"/>
+                <rect x="14" y="34" width="36" height="12" rx="3" fill="#E9CFC0"/>
+            </svg>
+            <div class="brand-text">
+                <h1>Doces Sonhos</h1>
+                <p class="tag">Confeitaria Encantada</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="welcome-wrap">
+        <div class="catalog-wrap">
+            <div class="catalog-header">
+                <div>
+                    <div class="greeting" id="greeting">Carregando...</div>
+                    <div class="sub" id="sub">Doces artesanais selecionados com carinho.</div>
+                </div>
+                <div>
+                    <button id="btn-logout-welcome">Sair</button>
+                </div>
+            </div>
+
+            <div class="catalog-grid" id="catalog">
+                <!-- Produtos serão inseridos por script -->
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">Feito com carinho — Confeitaria Artesanal</footer>
+
+    <script>
+        // Funções de cookie
+        function getCookie(nome) {
+            const nomeEq = nome + "=";
+            const partes = document.cookie.split(';');
+            for (let i = 0; i < partes.length; i++) {
+                let c = partes[i].trim();
+                if (c.indexOf(nomeEq) === 0) {
+                    return decodeURIComponent(c.substring(nomeEq.length));
+                }
+            }
+            return "";
+        }
+
+        function setCookie(nome, valor, dias) {
+            const data = new Date();
+            data.setTime(data.getTime() + (dias * 24 * 60 * 60 * 1000));
+            const expires = "expires=" + data.toUTCString();
+            document.cookie = nome + "=" + encodeURIComponent(valor) + ";" + expires + ";path=/";
+        }
+
+        function eraseCookie(nome) {
+            const data = new Date(); data.setTime(data.getTime() - 1000);
+            document.cookie = nome + "=; expires=" + data.toUTCString() + ";path=/";
+        }
+
+        // Gerenciar favoritos no cookie 'favoritos' (array de ids)
+        function getFavorites() {
+            const raw = getCookie('favoritos');
+            if (!raw) return [];
+            try { return JSON.parse(raw); } catch (e) { return []; }
+        }
+
+        function saveFavorites(list) {
+            try { setCookie('favoritos', JSON.stringify(list), 3650); } catch (e) { console.error(e); }
+        }
+
+        // Lista de produtos (id, nome, imagem, preço)
+        // Usamos imagens públicas via Unsplash (consultas por palavra-chave).
+        const products = [
+            // Primeiro produto usa imagem local presente na pasta 'cupecake_files'
+            {id: 'cupcake-1', name: 'Cupcake de Baunilha', img: 'cupecake_files/9eca121f677cf76dda2f4c855a461bf5.jpg', price: 'R$ 6,00'},
+            {id: 'bolo-1', name: 'Bolo de Morango (fatia)', img: 'https://source.unsplash.com/featured/?cake', price: 'R$ 12,00'},
+            {id: 'brigadeiro-1', name: 'Brigadeiro Gourmet', img: 'https://source.unsplash.com/featured/?brigadeiro', price: 'R$ 3,50'},
+            {id: 'donut-1', name: 'Donut Glaceado', img: 'https://source.unsplash.com/featured/?donut', price: 'R$ 5,00'},
+            {id: 'macaron-1', name: 'Macaron Sortido', img: 'https://source.unsplash.com/featured/?macaron', price: 'R$ 4,50'},
+            {id: 'cheesecake-1', name: 'Cheesecake', img: 'https://source.unsplash.com/featured/?cheesecake', price: 'R$ 11,00'}
+        ];
+
+        // Renderiza o catálogo e marca favoritos
+        function renderCatalog() {
+            const container = document.getElementById('catalog');
+            const favs = getFavorites();
+            container.innerHTML = '';
+            products.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+
+                const imgWrap = document.createElement('div');
+                imgWrap.className = 'product-img';
+                const img = document.createElement('img');
+                img.src = p.img;
+                img.alt = p.name;
+                img.loading = 'lazy';
+                img.style.width = '100%';
+                img.style.height = '100%';
+                img.style.objectFit = 'cover';
+                img.style.borderRadius = '8px';
+                imgWrap.appendChild(img);
+
+                const name = document.createElement('div'); name.className = 'product-name'; name.textContent = p.name;
+                const price = document.createElement('div'); price.className = 'product-price'; price.textContent = p.price;
+
+                const heart = document.createElement('button');
+                heart.className = 'heart-btn';
+                heart.innerHTML = '♡';
+                heart.setAttribute('aria-label', 'Favoritar ' + p.name);
+                heart.dataset.id = p.id;
+                if (favs.indexOf(p.id) !== -1) { heart.classList.add('active'); heart.innerHTML = '♥'; }
+
+                heart.addEventListener('click', function(){
+                    const id = this.dataset.id;
+                    let f = getFavorites();
+                    if (f.indexOf(id) === -1) {
+                        f.push(id); this.classList.add('active'); this.innerHTML = '♥';
+                    } else {
+                        f = f.filter(x => x !== id); this.classList.remove('active'); this.innerHTML = '♡';
+                    }
+                    saveFavorites(f);
+                });
+
+                card.appendChild(imgWrap);
+                card.appendChild(name);
+                card.appendChild(price);
+                card.appendChild(heart);
+                container.appendChild(card);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function(){
+            const usuario = getCookie('usuario');
+            const phraseEl = document.getElementById('phrase');
+
+            if (!usuario) {
+                // Se não estiver logado, volta ao login
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Saudação e carregamento do catálogo
+            const greeting = document.getElementById('greeting');
+            greeting.textContent = 'Olá, ' + usuario + '! Bem-vindo(a) à nossa doceria.';
+            renderCatalog();
+
+            document.getElementById('btn-logout-welcome').addEventListener('click', function(){
+                eraseCookie('usuario');
+                // opcional: limpar favoritos ao sair? aqui mantemos favoritos
+                window.location.href = 'index.html';
+            });
+        });
+    </script>
+</body>
+</html>

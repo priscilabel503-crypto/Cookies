@@ -2,116 +2,86 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Exemplo de Cookies</title>
-
-    <style>
-        body{
-            font-family: Arial, sans-serif;
-            text-align: center;
-            margin-top: 50px;
-            background-color: #f4f4f4;
-        }
-
-        .container{
-            background: white;
-            padding: 20px;
-            width: 300px;
-            margin: auto;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.2);
-        }
-
-        input{
-            width: 90%;
-            padding: 8px;
-            margin: 10px 0;
-        }
-
-        button{
-            padding: 8px 15px;
-            margin: 5px;
-            cursor: pointer;
-        }
-
-        #mensagem{
-            margin-top: 15px;
-            font-weight: bold;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doces Sonhos — Confeitaria</title>
+    <!-- Fontes delicadas e modernas -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="container">
-    <h2>Exemplo de Cookies</h2>
+<header class="branding">
+    <div class="brand-inner">
+        <!-- pequeno logo decorativo (cupcake SVG) -->
+        <svg class="logo" width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <g>
+                <ellipse cx="32" cy="28" rx="18" ry="10" fill="#FFDDE6"/>
+                <path d="M14 32c0 0 3 12 18 12s18-12 18-12H14z" fill="#FFF5EB"/>
+                <circle cx="24" cy="26" r="2" fill="#D98AA4"/>
+                <circle cx="32" cy="22" r="2.5" fill="#E07FA6"/>
+                <circle cx="40" cy="25" r="2" fill="#D98AA4"/>
+                <rect x="14" y="34" width="36" height="12" rx="3" fill="#E9CFC0"/>
+            </g>
+        </svg>
+        <div class="brand-text">
+            <h1>Doces Sonhos</h1>
+            <p class="tag">Confeitaria Encantada — artesanal e deliciosa</p>
+        </div>
+    </div>
+</header>
 
-    <input type="text" id="nome" placeholder="Digite seu nome">
+<main class="main-area">
+    <section class="decor-left" aria-hidden="true">🧁🍩</section>
 
-    <br>
+    <div class="card card--bakery" id="login-form">
+        <h2>Entrar</h2>
 
-    <button onclick="salvarCookie()">Salvar</button>
-    <button onclick="apagarCookie()">Apagar Cookie</button>
+        <label for="usuario">Nome de usuário</label>
+        <input type="text" id="usuario" placeholder="Digite seu usuário">
 
-    <p id="mensagem"></p>
-</div>
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" placeholder="Digite sua senha">
 
-<script>
-    function definirCookie(nome, valor, dias) {
-        let data = new Date();
-        data.setTime(data.getTime() + (dias * 24 * 60 * 60 * 1000));
+        <div class="actions">
+            <button id="btn-login">Entrar</button>
+            <button class="secondary" id="btn-cancel" onclick="document.getElementById('usuario').value='';document.getElementById('senha').value='';">Limpar</button>
+        </div>
 
-        let expira = "expires=" + data.toUTCString();
+        <div class="register-row">
+            <span>Não tem conta?</span>
+            <button class="link-like" id="btn-show-register">Criar conta</button>
+        </div>
 
-        document.cookie =
-            nome + "=" + valor + ";" +
-            expira + ";path=/";
-    }
+        <p id="mensagem" class="mensagem"></p>
+    </div>
 
-    function obterCookie(nome) {
-        let nomeCookie = nome + "=";
-        let cookies = document.cookie.split(';');
+    <div class="card card--bakery hidden" id="register-form">
+        <h2>Criar Conta</h2>
 
-        for(let i = 0; i < cookies.length; i++) {
-            let c = cookies[i].trim();
+        <label for="usuario-reg">Nome de usuário</label>
+        <input type="text" id="usuario-reg" placeholder="Escolha um usuário">
 
-            if(c.indexOf(nomeCookie) === 0) {
-                return c.substring(nomeCookie.length);
-            }
-        }
+        <label for="senha-reg">Senha</label>
+        <input type="password" id="senha-reg" placeholder="Digite uma senha">
 
-        return "";
-    }
+        <label for="senha-conf">Confirmar senha</label>
+        <input type="password" id="senha-conf" placeholder="Repita a senha">
 
-    function salvarCookie() {
-        let nome = document.getElementById("nome").value;
+        <div class="actions">
+            <button id="btn-create-account">Criar</button>
+            <button class="secondary" id="btn-back">Voltar</button>
+        </div>
 
-        if(nome !== "") {
-            definirCookie("usuario", nome, 7);
+        <p id="mensagem-reg" class="mensagem"></p>
+    </div>
 
-            document.getElementById("mensagem").innerHTML =
-                "Olá, " + nome + "! Seu nome foi salvo em um cookie.";
-        }
-    }
+    <!-- O painel de dashboard foi removido: após login o usuário será redirecionado para welcome.html -->
 
-    function apagarCookie() {
-        definirCookie("usuario", "", -1);
+    <section class="decor-right" aria-hidden="true">🍰🍪</section>
+</main>
 
-        document.getElementById("mensagem").innerHTML =
-            "Cookie removido.";
+<footer class="footer">Feito com carinho — Confeitaria Artesanal</footer>
 
-        document.getElementById("nome").value = "";
-    }
-
-    window.onload = function() {
-        let usuario = obterCookie("usuario");
-
-        if(usuario !== "") {
-            document.getElementById("mensagem").innerHTML =
-                "Bem-vindo de volta, " + usuario + "!";
-
-            document.getElementById("nome").value = usuario;
-        }
-    }
-</script>
-
+<script src="script.js"></script>
 </body>
 </html>
